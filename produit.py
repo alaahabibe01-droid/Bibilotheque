@@ -21,7 +21,7 @@ def ajouter_livre(livres):
         print("Veuillez entrer un titre non vide.")
         return
 
-    livre = api.chercher_livre(titre)
+    livre = API.chercher_livre(titre)
     if livre is None:
         print("Livre non ajouté.")
         return
@@ -36,12 +36,12 @@ def ajouter_livre(livres):
             return
 
     livres.append(livre)
-    donnees.sauvegarder(livres)
+    donnee.sauvegarder(livres)
     print(f"Ajouté : {livre['titre']} ({livre['auteur']}, {livre['annee']})")
 
 
 def main():
-    livres = donnees.charger()
+    livres = donnee.charger()
 
     while True:
         print("\n=== Gestion de Bibliothèque ===")
