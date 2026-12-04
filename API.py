@@ -51,4 +51,4 @@ def chercher_livre(titre):
 # Test rapide (optionnel)
 if __name__ == "__main__":
     resultat = chercher_livre("Harry Potter")
-    print(resultat)
+    print(resultat) 
