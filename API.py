@@ -1,8 +1,6 @@
 # api.py
 # Ce module permet de chercher des livres sur Open Library.
 
-# api.py — chercher un livre via Open Library (sans clé)
-
 import requests
 
 def chercher_livre(titre):
@@ -54,10 +52,3 @@ def chercher_livre(titre):
 if __name__ == "__main__":
     resultat = chercher_livre("Harry Potter")
     print(resultat)
-    def chercher_livre(titre=None, auteur=None):
-    params = {"limit": 1, "fields": "title,author_name,first_publish_year"}
-    if titre:
-        params["title"] = titre
-    if auteur:
-        params["author"] = auteur
-    # ... le reste reste identique 
