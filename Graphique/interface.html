@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CatalogBooks — Catalogue & Bibliothèque</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="design.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark">📖</span>
+        <span>
+          <strong>CatalogBooks</strong>
+          <small>Open Library Edition</small>
+        </span>
+      </a>
+
+      <form id="searchForm" class="top-search" aria-label="Rechercher et ajouter un livre">
+        <input
+          type="text"
+          id="bookInput"
+          placeholder="Titre ou mot-clé (ex. The Hobbit, Les Misérables)..."
+          required
+        >
+        <button type="submit" id="searchBtn">Ajouter au catalogue</button>
+      </form>
+    </div>
+  </header>
+
+  <div class="status-bar"> 
+    <div class="status-inner">
+      <span id="statusMsg" class="status-text" role="status">Prêt — recherchez un livre pour l'ajouter à votre étagère.</span>
+    </div>
+  </div>
+
+  <main class="page-layout">
+    <aside class="sidebar">
+      <div class="panel">
+        <h2>Ma Bibliothèque</h2>
+        <div class="stat-row">
+          <span>Livres enregistrés</span>
+          <strong id="bookCount">0</strong>
+        </div>
+        <div class="stat-row">
+          <span>Source des données</span>
+          <span class="pill">Open Library</span>
+        </div>
+        <hr class="divider">
+        <label for="filterInput" class="filter-label">Filtrer ma liste</label>
+        <input
+          type="text"
+          id="filterInput"
+          class="filter-input"
+          placeholder="Filtrer par titre ou auteur..."
+        >
+        <button id="clearBtn" type="button" class="btn-outline-danger">Vider la liste</button>
+      </div>
+    </aside>
+
+    <section class="catalog-main">
+      <div class="catalog-head">
+        <h1>Étagère enregistrée</h1>
+        <p>Vos ouvrages sauvegardés localement avec leurs métadonnées Open Library.</p>
+      </div>
+      <div id="bookList" class="book-list"></div>
+    </section>
+  </main>
+
+  <script src="function.js"></script>
+</body>
+</html>

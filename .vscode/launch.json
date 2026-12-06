@@ -1,0 +1,146 @@
+const STORAGE_KEY = "ma_bibliotheque_livres";
+
+const searchForm = document.getElementById("searchForm");
+const bookInput = document.getElementById("bookInput");
+const searchBtn = document.getElementById("searchBtn");
+const statusMsg = document.getElementById("statusMsg");
+const bookList = document.getElementById("bookList");
+const bookCount = document.getElementById("bookCount");
+const clearBtn = document.getElementById("clearBtn");
+
+function chargerLivres() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(data) ? data : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function sauvegarderLivres(livres) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(livres));
+}
+
+function afficherStatut(texte, type = "") {
+  statusMsg.textContent = texte;
+  statusMsg.className = "status " + type;
+}
+
+function escapeHTML(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function afficherLivres() {
+  const livres = chargerLivres();
+  bookCount.textContent = livres.length;
+  bookList.innerHTML = "";
+
+  if (livres.length === 0) {
+    bookList.innerHTML = `
+      <div class="empty-state">
+        <p>Votre bibliothèque est vide pour le moment.</p>
+        <p style="font-size: 0.85rem; margin-top: 4px;">Recherchez un titre ci-dessus pour ajouter votre premier livre !</p>
+      </div>`;
+    return;
+  }
+
+  livres.forEach((livre, index) => {
+    const card = document.createElement("article");
+    card.className = "book-card";
+
+    card.innerHTML = `
+      <div>
+        <span class="book-tag">Publié en ${escapeHTML(String(livre.annee))}</span>
+        <h3>${escapeHTML(livre.titre)}</h3>
+        <p class="book-author">Par ${escapeHTML(livre.auteur)}</p>
+      </div>
+    `;
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn-remove";
+    delBtn.type = "button";
+    delBtn.textContent = "Retirer";
+    delBtn.onclick = () => {
+      livres.splice(index, 1);
+      sauvegarderLivres(livres);
+      afficherLivres();
+      afficherStatut("Livre retiré de la collection.", "ok");
+    };
+
+    card.appendChild(delBtn);
+    bookList.appendChild(card);
+  });
+}
+
+async function chercherLivre(titre) {
+  const url = `https://openlibrary.org/search.json?title=${encodeURIComponent(titre)}&limit=1&fields=title,author_name,first_publish_year`;
+
+  const reponse = await fetch(url);
+  if (!reponse.ok) {
+    throw new Error("Erreur serveur (" + reponse.status + ")");
+  }
+
+  const data = await reponse.json();
+  if (!data.docs || data.docs.length === 0) {
+    return null;
+  }
+
+  const livre = data.docs[0];
+  const auteur = (livre.author_name && livre.author_name.length > 0) ? livre.author_name[0] : "?";
+  const annee = livre.first_publish_year || "?";
+
+  return {
+    titre: livre.title || "Titre inconnu",
+    auteur: auteur,
+    annee: annee
+  };
+}
+
+searchForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const titre = bookInput.value.trim();
+  if (!titre) return;
+
+  searchBtn.disabled = true;
+  afficherStatut("Recherche sur Open Library...");
+
+  try {
+    const livre = await chercherLivre(titre);
+    if (!livre) {
+      afficherStatut("Aucun livre trouvé pour ce titre.", "err");
+      return;
+    }
+
+    const livres = chargerLivres();
+    const existeDeja = livres.some(
+      (ex) =>
+        ex.titre.toLowerCase() === livre.titre.toLowerCase() &&
+        ex.auteur.toLowerCase() === livre.auteur.toLowerCase()
+    );
+
+    if (existeDeja) {
+      afficherStatut("Ce livre est déjà dans votre bibliothèque.", "err");
+      return;
+    }
+
+    livres.push(livre);
+    sauvegarderLivres(livres);
+    afficherLivres();
+    bookInput.value = "";
+    afficherStatut(`Ajouté : "${livre.titre}" de ${livre.auteur}`, "ok");
+  } catch (err) {
+    afficherStatut("Erreur de connexion réseau ou serveur.", "err");
+  } finally {
+    searchBtn.disabled = false;
+  }
+});
+
+clearBtn.addEventListener("click", () => {
+  sauvegarderLivres([]);
+  afficherLivres();
+  afficherStatut("Toutes les entrées ont été effacées.", "ok");
+});
+
+afficherLivres();
