@@ -1,62 +1,58 @@
 # Gestion de Bibliothèque
 
-Application Python permettant de rechercher des livres avec l'API Open Library et de les sauvegarder dans une bibliothèque locale au format JSON.
-
-L'interface web située dans `Graphique/` propose aussi une bibliothèque enregistrée dans le navigateur.
+Une petite application en français pour rechercher des livres via l'API Open Library et gérer une bibliothèque personnelle. Elle comprend une application Python en ligne de commande et une interface web autonome.
 
 ## Fonctionnalités
 
-- Rechercher un livre par titre
-- Afficher les livres enregistrés
-- Éviter les doublons
-- Sauvegarder les données dans `data.json`
-- Interface web responsive avec filtre et suppression
+- Rechercher des livres par titre avec Open Library.
+- Ajouter des livres et éviter les doublons dans la version Python.
+- Sauvegarder la bibliothèque Python dans `data.json`.
+- Parcourir, filtrer, ajouter et retirer des livres dans l'interface web.
+- L'interface web conserve les données localement dans le navigateur (`localStorage`). La bibliothèque web et le fichier Python `data.json` sont indépendants.
 
 ## Prérequis
 
-- Python 3.9 ou supérieur
-- Une connexion Internet
+- Python 3.9 ou supérieur pour la version en ligne de commande.
+- Une connexion Internet pour rechercher des livres.
 
-## Installation
+## Installation et lancement (Python)
 
-Depuis la racine du projet :
+À la racine du dépôt, installez la dépendance puis lancez le programme :
 
 ```bash
 python -m pip install -r requirements.txt
-```
-
-## Utilisation
-
-Lancer l'application en ligne de commande :
-
-```bash
 python produit.py
 ```
 
-Ouvrir l'interface web :
+Choisissez 1 pour afficher les livres, 2 pour rechercher et ajouter, ou 3 pour quitter. Les livres sont enregistrés dans `data.json` à la racine.
 
-```text
-Graphique/interface.html
-```
+## Lancer l'interface web
 
-Vous pouvez aussi lancer un serveur local depuis la racine :
+Ouvrez `Graphique/interface.html` dans un navigateur. Si votre navigateur limite certaines fonctionnalités sur les fichiers locaux, lancez à la racine :
 
 ```bash
 python -m http.server 8000
 ```
 
-Puis ouvrir http://localhost:8000/Graphique/interface.html
+Puis rendez-vous sur http://localhost:8000/Graphique/interface.html. L'interface web enregistre les livres sur cet appareil et dans ce navigateur uniquement; elle ne partage pas les données avec la version Python.
 
-## Structure
+## Tests
 
-- `API.py` : recherche Open Library
-- `donnee.py` : chargement et sauvegarde JSON
-- `produit.py` : menu interactif en ligne de commande
-- `Graphique/interface.html` : interface web
-- `Graphique/design.css` : styles
-- `Graphique/function.js` : interactions et stockage navigateur
-- `requirements.txt` : dépendances Python
+Lancez les tests intégrés avec :
 
-## API utilisée
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Fichiers principaux
+
+- `API.py` : client Open Library.
+- `donnee.py` : lecture et écriture de `data.json`.
+- `produit.py` : application Python en ligne de commande.
+- `Graphique/interface.html` : interface web.
+- `Graphique/function.js` : recherche, filtrage et stockage web.
+- `Graphique/design.css` : présentation responsive.
+
+## Source des données
 
 Open Library Search API : https://openlibrary.org/search.json

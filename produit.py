@@ -1,3 +1,5 @@
+"""Command-line library manager."""
+
 import API
 import donnee
 
@@ -26,18 +28,19 @@ def ajouter_livre(livres):
         print("Livre non ajouté.")
         return
 
-    # Évite d'ajouter deux fois exactement le même livre (même titre et auteur)
+    cle_livre = (livre.get("titre", "").casefold(), livre.get("auteur", "").casefold())
     for existant in livres:
-        if (
-            existant.get("titre", "").lower() == livre.get("titre", "").lower()
-            and existant.get("auteur", "").lower() == livre.get("auteur", "").lower()
-        ):
+        cle_existante = (
+            str(existant.get("titre", "")).casefold(),
+            str(existant.get("auteur", "")).casefold(),
+        )
+        if cle_existante == cle_livre:
             print("Ce livre est déjà dans votre bibliothèque.")
             return
 
     livres.append(livre)
-    donnee.sauvegarder(livres)
-    print(f"Ajouté : {livre['titre']} ({livre['auteur']}, {livre['annee']})")
+    if donnee.sauvegarder(livres):
+        print(f"Ajouté : {livre['titre']} ({livre['auteur']}, {livre['annee']})")
 
 
 def main():
@@ -49,12 +52,19 @@ def main():
         print("2) Chercher et ajouter un livre")
         print("3) Quitter")
 
-        choix = input("Votre choix : ").strip()
+        try:
+            choix = input("Votre choix : ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nÀ bientôt !")
+            break
 
         if choix == "1":
             afficher_livres(livres)
         elif choix == "2":
-            ajouter_livre(livres)
+            try:
+                ajouter_livre(livres)
+            except (EOFError, KeyboardInterrupt):
+                print("\nRecherche annulée.")
         elif choix == "3":
             print("À bientôt !")
             break

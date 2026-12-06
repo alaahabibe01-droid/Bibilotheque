@@ -1,54 +1,51 @@
-# api.py
-# Ce module permet de chercher des livres sur Open Library.
+"""Open Library Search API client."""
 
 import requests
 
+SEARCH_URL = "https://openlibrary.org/search.json"
+
+
 def chercher_livre(titre):
-    """
-    Cherche un livre par titre sur Open Library.
-    Retourne un dictionnaire {titre, auteur, annee} ou None en cas d'échec.
-    """
-    url = "https://openlibrary.org/search.json"
+    """Search Open Library by title and return normalized book data or None."""
+    titre = str(titre).strip()
+    if not titre:
+        print("Veuillez entrer un titre non vide.")
+        return None
+
     params = {
         "title": titre,
         "limit": 1,
-        "fields": "title,author_name,first_publish_year"
+        "fields": "title,author_name,first_publish_year",
     }
 
     try:
-        reponse = requests.get(url, params=params, timeout=10)
-    except requests.exceptions.RequestException:
-        print(" Pas de connexion au réseau.")
+        response = requests.get(SEARCH_URL, params=params, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+    except requests.exceptions.Timeout:
+        print("La recherche a dépassé le délai autorisé. Réessayez.")
+        return None
+    except requests.exceptions.RequestException as erreur:
+        print(f"Impossible de contacter Open Library : {erreur}")
+        return None
+    except ValueError:
+        print("Open Library a renvoyé une réponse JSON invalide.")
         return None
 
-    if reponse.status_code != 200:
-        print(" Erreur serveur.")
+    documents = data.get("docs", []) if isinstance(data, dict) else []
+    if not documents:
+        print("Livre introuvable.")
         return None
 
-    data = reponse.json()
-
-    # Open Library renvoie les résultats dans "docs"
-    if "docs" not in data or len(data["docs"]) == 0:
-        print(" Livre introuvable.")
-        return None
-
-    livre = data["docs"][0]
-
-    # L'auteur est une liste → on prend le premier s'il existe
-    auteur = "?"
-    if "author_name" in livre and livre["author_name"]:
-        auteur = livre["author_name"][0]
-
-    annee = livre.get("first_publish_year", "?")
-
+    livre = documents[0]
+    auteurs = livre.get("author_name") or []
     return {
-        "titre": livre.get("title", "Titre inconnu"),
-        "auteur": auteur,
-        "annee": annee
+        "titre": livre.get("title") or "Titre inconnu",
+        "auteur": auteurs[0] if auteurs else "Auteur inconnu",
+        "annee": livre.get("first_publish_year") or "?",
     }
 
 
-# Test rapide (optionnel)
 if __name__ == "__main__":
     resultat = chercher_livre("Harry Potter")
-    print(resultat) 
+    print(resultat)
