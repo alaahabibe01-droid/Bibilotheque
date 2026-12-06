@@ -1,44 +1,45 @@
-
 import json
+from pathlib import Path
 
-def charger_donnees():
+DATA_FILE = Path(__file__).resolve().with_name("data.json")
+
+
+def charger():
+    """Charge la bibliothèque depuis data.json, ou retourne une liste vide."""
+    if not DATA_FILE.exists():
+        return []
+
     try:
-        with open("data.json", "r", encoding="utf-8") as fichier:
+        with DATA_FILE.open("r", encoding="utf-8") as fichier:
             donnees = json.load(fichier)
-
-        if not donnees:
-            print("Le fichier JSON est vide.")
-            return None
-
-        return donnees
-
-    except FileNotFoundError:
-        print("Erreur : fichier data.json introuvable.")
-
     except json.JSONDecodeError:
-        print("Erreur : le fichier JSON est invalide.")
+        print("Erreur : data.json contient du JSON invalide.")
+        return []
+    except OSError as erreur:
+        print(f"Erreur lors de la lecture de data.json : {erreur}")
+        return []
 
-    except PermissionError:
-        print("Erreur : accès au fichier refusé.")
+    if not isinstance(donnees, list):
+        print("Erreur : data.json doit contenir une liste de livres.")
+        return []
 
-    return None
+    return donnees
 
 
-# Programme principal
-donnee = charger_donnees()
+def sauvegarder(livres):
+    """Sauvegarde la bibliothèque dans data.json."""
+    if not isinstance(livres, list):
+        raise TypeError("livres doit être une liste")
 
-if donnee is not None:
-    print("Données chargées avec succès !")
-    print(donnee)
+    try:
+        with DATA_FILE.open("w", encoding="utf-8") as fichier:
+            json.dump(livres, fichier, ensure_ascii=False, indent=2)
+    except OSError as erreur:
+        print(f"Erreur lors de l'écriture de data.json : {erreur}")
+        return False
 
-    if isinstance(donnee, dict):
-        print("Nom :", donnee.get("name", "Inconnu"))
-        print("Age :", donnee.get("age", "Inconnu"))
-def main():
-    donnee = charger_donnees()
-    if donnee is not None:
-        print("Données chargées avec succès !")
-        print(donnee)
+    return True
 
-if __name__ == "__main__":
-    main()
+
+# Compatibilité avec l'ancien nom de fonction.
+charger_donnees = charger
