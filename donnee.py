@@ -34,3 +34,11 @@ if donnee is not None:
     if isinstance(donnee, dict):
         print("Nom :", donnee.get("name", "Inconnu"))
         print("Age :", donnee.get("age", "Inconnu"))
+def main():
+    donnee = charger_donnees()
+    if donnee is not None:
+        print("Données chargées avec succès !")
+        print(donnee)
+
+if __name__ == "__main__":
+    main()
