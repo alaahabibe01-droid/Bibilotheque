@@ -170,5 +170,3 @@ clearBtn.addEventListener("click", () => {
   afficherLivres();
   setStatus("La bibliothèque a été vidée.", "ok");
 });
-
-afficherLivres();
