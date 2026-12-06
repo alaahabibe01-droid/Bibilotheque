@@ -1,24 +1,36 @@
+
 import json
-import os
 
-FICHIER = "data.json"
-
-
-def charger():
-    """Charge la liste des livres depuis le fichier JSON."""
-    if not os.path.exists(FICHIER):
-        return []
-
+def charger_donnees():
     try:
-        with open(FICHIER, "r", encoding="utf-8") as fichier:
+        with open("data.json", "r", encoding="utf-8") as fichier:
             donnees = json.load(fichier)
-            # S'assure que le contenu est bien une liste
-            return donnees if isinstance(donnees, list) else []
-    except (FileNotFoundError, json.JSONDecodeError):
-        return []
+
+        if not donnees:
+            print("Le fichier JSON est vide.")
+            return None
+
+        return donnees
+
+    except FileNotFoundError:
+        print("Erreur : fichier data.json introuvable.")
+
+    except json.JSONDecodeError:
+        print("Erreur : le fichier JSON est invalide.")
+
+    except PermissionError:
+        print("Erreur : accès au fichier refusé.")
+
+    return None
 
 
-def sauvegarder(livres):
-    """Enregistre la liste des livres dans le fichier JSON."""
-    with open(FICHIER, "w", encoding="utf-8") as fichier:
-        json.dump(livres, fichier, ensure_ascii=False, indent=2)
+# Programme principal
+donnee = charger_donnees()
+
+if donnee is not None:
+    print("Données chargées avec succès !")
+    print(donnee)
+
+    if isinstance(donnee, dict):
+        print("Nom :", donnee.get("name", "Inconnu"))
+        print("Age :", donnee.get("age", "Inconnu"))
